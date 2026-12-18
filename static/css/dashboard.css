@@ -54,3 +54,9 @@ input[type=color]{width:100%;height:42px;padding:3px;border-radius:10px;border:1
 .order .mv button:hover:not(:disabled){background:#5b1896}
 .order .mv button:disabled{opacity:.3;cursor:default}
 @media (max-width:480px){.order .row{flex-wrap:wrap}.order .nm{flex-basis:calc(100% - 100px)}}
+
+.btn.small{padding:6px 12px;font-size:.8rem}
+.btn.danger{border-color:#ff8a9b;color:#ffd0d6}.btn.danger:hover{background:#7a1630}
+.order .acts{display:flex;gap:6px;flex-wrap:wrap}
+.bar{gap:12px;flex-wrap:wrap;align-items:center}.bar .side{display:flex;gap:8px;flex-wrap:wrap}
+select{font:inherit}

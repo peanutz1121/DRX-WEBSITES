@@ -226,14 +226,14 @@ footer .logo-pic{height:52px;max-width:220px}
 .board.ic-right .rt{text-align:left}
 
 /* Pilot Rates: colors and side icon */
-#pilot{background:linear-gradient(var(--p-bg1,#fff),var(--p-bg2,#f1e2ff));color:var(--p-text,#24083f);border-color:var(--p-border,#8b2fd0)}
-#pilot dl{border-bottom-color:var(--p-line,#9b4fdc)}
-#pilot .special{color:var(--p-special,#b3122f)}
-#pilot .pill{background:linear-gradient(var(--p-pill1,#8b2fd0),var(--p-pill2,#3d0d73))}
-#pilot dt{align-items:center}
-#pilot .pt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
-#pilot .pic{flex:none;width:var(--p-icon,32px);height:var(--p-icon,32px);object-fit:contain}
-#pilot.pl-right .pic{order:3}
+.sec.t-pilot{background:linear-gradient(var(--p-bg1,#fff),var(--p-bg2,#f1e2ff));color:var(--p-text,#24083f);border-color:var(--p-border,#8b2fd0)}
+.sec.t-pilot dl{border-bottom-color:var(--p-line,#9b4fdc)}
+.sec.t-pilot .special{color:var(--p-special,#b3122f)}
+.sec.t-pilot .pill{background:linear-gradient(var(--p-pill1,#8b2fd0),var(--p-pill2,#3d0d73))}
+.sec.t-pilot dt{align-items:center}
+.sec.t-pilot .pt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.sec.t-pilot .pic{flex:none;width:var(--p-icon,32px);height:var(--p-icon,32px);object-fit:contain}
+.sec.t-pilot.pl-right .pic{order:3}
 
 /* decoration pictures: 4 corners + the middle of each edge (Dashboard > each section's "Corner & edge pictures") */
 .deco{position:absolute;inset:calc(var(--bw,0px) * -1);z-index:4;pointer-events:none;--cw:min(var(--cs,90px),24vw);--ew:min(var(--es,56px),20vw);--eh:calc(var(--ew) / -2);--ev:calc(var(--ew) / -2);--cu:var(--co,-10px)}

@@ -24,10 +24,19 @@
       <span class="mv"><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="down" aria-label="Move down">▼</button></span>
       <span class="nm">{{ f.label }}</span>
       <label class="chk">{{ f.active }} Show on website</label>
+      <span class="acts">{% if f.instance.custom %}<a class="btn small" href="{% url 'dashboard' f.instance.tab %}">Edit</a>{% endif %}<button class="btn small" formaction="{% url 'copy-table' f.instance.pk %}" formnovalidate>Duplicate</button>{% if f.instance.custom %}<button class="btn small danger" formaction="{% url 'delete-table' f.instance.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete</button>{% endif %}</span>
     </li>{% endfor %}
     </ol>
   </fieldset>
+  <fieldset class="card"><legend>Add a new table</legend>
+    <p class="hint">Pick a design and a name. The new table appears at the bottom of the page; move it with the arrows above. To start from an existing table instead, press <b>Duplicate</b> on it.</p>
+    <div class="grid"><div class="f"><label for="new-kind">Design</label><select id="new-kind" name="kind">{% for k, n in kinds %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></div>
+    <div class="f"><label for="new-name">Table name</label><input id="new-name" name="name" maxlength="60" placeholder="e.g. Weekend Promo"></div></div>
+    <button class="btn" formaction="{% url 'add-table' %}" formnovalidate>+ Add table</button>
+  </fieldset>
 {% elif formset %}
+  {% if info_form %}<fieldset class="card"><legend>Name &amp; look</legend>
+    {% include "dashboard/fields.html" with form=info_form %}</fieldset>{% endif %}
   {% if style_form %}<fieldset class="card"><legend>Table style</legend>
     <div class="swatch-note hint">Pick the colors and choose a small picture to show beside each {% if section == "pilots" %}plan{% else %}row{% endif %}.</div>
     {% include "dashboard/fields.html" with form=style_form %}</fieldset>{% endif %}
@@ -47,7 +56,7 @@
 {% else %}
   <div class="card">{% include "dashboard/fields.html" %}</div>
 {% endif %}
-<div class="bar"><button class="btn primary">Save changes</button></div>
+<div class="bar">{% if table %}<span class="side"><button class="btn" formaction="{% url 'copy-table' table.pk %}" formnovalidate>Duplicate this table</button>{% if custom %}<button class="btn danger" formaction="{% url 'delete-table' table.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete table</button>{% endif %}</span>{% endif %}<button class="btn primary">Save changes</button></div>
 </form>
 </main>
 {% if section == "layout" %}<script src="{% static 'js/dashboard.js' %}"></script>{% endif %}

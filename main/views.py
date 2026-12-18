@@ -9,11 +9,12 @@ from django.conf import settings
 from django.core.cache import cache
 from django.core.exceptions import SuspiciousFileOperation
 from django.http import Http404, HttpResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils._os import safe_join
 from django.views.decorators.http import require_POST
 
-from .forms import CORNER_SECTIONS, CornerForm, HeroLayoutForm, PilotStyleForm, TableStyleForm, PasswordForm, SECTIONS, SiteForm, formset_for, section_formset
+from .forms import CORNER_SECTIONS, CornerForm, CustomTableForm, HeroLayoutForm, PilotStyleForm, TableStyleForm, PasswordForm, SECTIONS, SiteForm, formset_for, section_formset
+from .tables import KIND_MODEL, KIND_NAME, KIND_TAB, create_table, duplicate_table, items_for, style_for
 from .models import Contact, PCRate, PilotPlan, SECTION_DEFAULTS, Section, SiteSettings, Song, StoredFile, Step, WhyPoint
 
 
@@ -31,16 +32,14 @@ def ensure_sections():
 
 def home(request):
     ensure_sections()
+    site = SiteSettings.objects.first() or SiteSettings()
     sections = list(Section.objects.filter(active=True))
+    for sec in sections:  # each table brings its own rows and look
+        sec.items, sec.st = items_for(sec), style_for(sec, site)
     return render(request, "main/home.html", {
-        "site": SiteSettings.objects.first() or SiteSettings(),
+        "site": site,
         "sections": sections,
         "section_keys": {x.key for x in sections},
-        "rates": PCRate.objects.filter(active=True),
-        "pilots": PilotPlan.objects.filter(active=True),
-        "steps": Step.objects.filter(active=True),
-        "why": WhyPoint.objects.filter(active=True),
-        "contacts": Contact.objects.filter(active=True),
         "songs": [{"title": s.title, "artist": s.artist, "src": s.src} for s in Song.objects.filter(active=True) if s.src],
         "is_admin": request.user.is_authenticated and request.user.is_staff,
     })
@@ -120,13 +119,24 @@ def admin_logout(request):
     return redirect("home")
 
 
+def _table_pk(section):
+    """'table-7' -> 7 (the dashboard tab of an extra table), else None."""
+    m = re.fullmatch(r"table-(\d+)", section)
+    return int(m[1]) if m else None
+
+
 @admin_required
 def dashboard(request, section="site"):
-    if section not in ("site", "layout", "account", *SECTIONS):
+    extra = list(Section.objects.filter(custom=True))
+    pk = _table_pk(section)
+    if section not in ("site", "layout", "account", *SECTIONS) and pk not in {x.pk for x in extra}:
         raise Http404
-    tabs = [("site", "Site & Icon"), ("layout", "Layout")] + [(k, v[0]) for k, v in SECTIONS.items()] + [("account", "Password")]
+    tabs = ([("site", "Site & Icon"), ("layout", "Layout")] + [(k, v[0]) for k, v in SECTIONS.items()]
+            + [(f"table-{x.pk}", f"★ {x.label}") for x in extra] + [("account", "Password")])
     ctx = {"tabs": tabs, "section": section, "title": dict(tabs)[section], "site": get_site()}
     post = request.method == "POST"
+    if pk:
+        return _custom_table(request, ctx, next(x for x in extra if x.pk == pk), post)
     if section == "site":
         form = SiteForm(request.POST if post else None, request.FILES if post else None, instance=get_site())
         if post and form.is_valid():
@@ -144,6 +154,7 @@ def dashboard(request, section="site"):
             messages.success(request, "Saved. The new layout is live.")
             return redirect("dashboard", section)
         ctx["form"], ctx["formset"] = hero, fs
+        ctx["kinds"] = KIND_NAME.items()
         ctx["hint"] = "Choose how the first screen looks, then use the arrows to move the sections up or down."
     elif section == "account":
         form = PasswordForm(request.user, request.POST if post else None)
@@ -173,6 +184,64 @@ def dashboard(request, section="site"):
             messages.success(request, "Saved. Changes are live.")
             return redirect("dashboard", section)
         ctx["formset"], ctx["hint"], ctx["style_form"], ctx["corner_form"] = fs, SECTIONS[section][1], style, corner
+        if section in CORNER_SECTIONS:
+            ctx["table"] = Section.objects.get(key=CORNER_SECTIONS[section])
     if post:
         messages.error(request, "Please fix the highlighted fields.")
     return render(request, "dashboard/dashboard.html", ctx)
+
+
+def _custom_table(request, ctx, sec, post):
+    """Dashboard page of one extra table: its name/colors, size & pictures and its rows."""
+    kind = sec.ukind
+    tab = KIND_TAB[kind]
+    data, files = (request.POST, request.FILES) if post else (None, None)
+    info = CustomTableForm(data, files, instance=sec, prefix="info")
+    corner = CornerForm(data, files, instance=sec, prefix="corner")
+    fs = formset_for(tab, data, files, table=sec)
+    valid = [f.is_valid() for f in (info, corner, fs)]  # check all so every error shows
+    if post and all(valid):
+        info.save()
+        corner.save()
+        rows = fs.save(commit=False)
+        for obj in fs.deleted_objects:
+            obj.delete()
+        for obj in rows:
+            obj.section = sec
+            obj.save()
+        messages.success(request, "Saved. Changes are live.")
+        return redirect("dashboard", f"table-{sec.pk}")
+    if post:
+        messages.error(request, "Please fix the highlighted fields.")
+    ctx.update(formset=fs, corner_form=corner, info_form=info, table=sec, custom=True,
+               hint=f"An extra table ({KIND_NAME[kind]}). Edit its look, size and rows below. Use Layout to move it up or down.")
+    return render(request, "dashboard/dashboard.html", ctx)
+
+
+@admin_required
+@require_POST
+def add_table(request):
+    kind = request.POST.get("kind", "")
+    if kind not in KIND_MODEL:
+        raise Http404
+    sec = create_table(kind, request.POST.get("name", ""))
+    messages.success(request, "New table added. Fill in its rows below.")
+    return redirect("dashboard", f"table-{sec.pk}")
+
+
+@admin_required
+@require_POST
+def copy_table(request, pk):
+    ensure_sections()
+    new = duplicate_table(get_object_or_404(Section, pk=pk))
+    messages.success(request, "Table duplicated. Edit the copy below.")
+    return redirect("dashboard", f"table-{new.pk}")
+
+
+@admin_required
+@require_POST
+def delete_table(request, pk):
+    sec = get_object_or_404(Section, pk=pk, custom=True)  # the five built-in blocks can only be hidden
+    sec.delete()
+    messages.success(request, "Table deleted.")
+    return redirect("dashboard", "layout")

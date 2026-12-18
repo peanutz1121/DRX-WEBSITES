@@ -1,5 +1,5 @@
-<section id="contact" class="sec" style="--bp:{{ s.box_pad }}px{% if s.box_width %};max-width:{{ s.box_width }}px{% endif %}">{% include "main/corners.html" %}<h2 class="script banner">{{ site.contact_title }}</h2><div class="people">
-{% for c in contacts %}<article class="person tilt reveal">
+<section id="{{ s.key }}" class="sec" style="--bp:{{ s.box_pad }}px{% if s.box_width %};max-width:{{ s.box_width }}px{% endif %}">{% include "main/corners.html" %}<h2 class="script banner">{{ s.st.contact_title }}</h2><div class="people">
+{% for c in s.items %}<article class="person tilt reveal">
   <span class="icon {{ c.platform }}" role="img" aria-label="{{ c.get_platform_display }}">{% if c.platform == "facebook" %}f{% else %}🎮{% endif %}</span>
   {% if c.photo %}<img class="avatar" src="{{ c.photo.url }}" alt="Profile photo of {{ c.name }}" loading="lazy">{% else %}<span class="avatar" aria-hidden="true">{{ c.initial }}</span>{% endif %}
   <h3>{{ c.name }}</h3>{% if c.username %}<p>({{ c.username }})</p>{% endif %}

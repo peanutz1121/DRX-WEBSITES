@@ -1,8 +1,8 @@
-<section id="rent" class="sec" style="--t-bg:{{ site.table_bg }};--t-text:{{ site.table_text }};--t-line:{{ site.table_line }};--t-a:{{ site.table_stripe_a }};--t-b:{{ site.table_stripe_b }};--t-h1:{{ site.table_title_a }};--t-h2:{{ site.table_title_b }};--t-icon:{{ site.table_icon_size }}px;--bp:{{ s.box_pad }}px{% if s.box_width %};max-width:{{ s.box_width }}px{% endif %}">
+<section id="{{ s.key }}" class="sec" style="--t-bg:{{ s.st.table_bg }};--t-text:{{ s.st.table_text }};--t-line:{{ s.st.table_line }};--t-a:{{ s.st.table_stripe_a }};--t-b:{{ s.st.table_stripe_b }};--t-h1:{{ s.st.table_title_a }};--t-h2:{{ s.st.table_title_b }};--t-icon:{{ s.st.table_icon_size }}px;--bp:{{ s.box_pad }}px{% if s.box_width %};max-width:{{ s.box_width }}px{% endif %}">
   {% include "main/corners.html" %}
   <div class="snow" aria-hidden="true"></div>
-  <div class="candy"><svg class="crown" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 36 2 8l16 12L32 2l14 18L62 8l-2 28z"/></svg><h2>{{ site.rent_head }} <span>{{ site.rent_last }}</span></h2>
-    <ul class="board ic-{{ site.table_icon_side }}">{% for r in rates %}<li class="reveal">{% if r.icon %}<img class="ric" src="{{ r.icon.url }}" alt="">{% elif site.table_icon %}<img class="ric" src="{{ site.table_icon.url }}" alt="">{% else %}<span class="ric" aria-hidden="true">💜</span>{% endif %}<span class="rt">{{ r.text }}</span></li>{% endfor %}</ul>
-    {% if site.sale_main or site.sale_tag %}<div class="sale">{% if site.sale_main %}<strong>{{ site.sale_main }}</strong>{% endif %}{% if site.sale_tag %}<em>{{ site.sale_tag }}</em>{% endif %}</div>{% endif %}
+  <div class="candy"><svg class="crown" viewBox="0 0 64 40" aria-hidden="true"><path d="M4 36 2 8l16 12L32 2l14 18L62 8l-2 28z"/></svg><h2>{{ s.st.rent_head }} <span>{{ s.st.rent_last }}</span></h2>
+    <ul class="board ic-{{ s.st.table_icon_side }}">{% for r in s.items %}<li class="reveal">{% if r.icon %}<img class="ric" src="{{ r.icon.url }}" alt="">{% elif s.st.table_icon %}<img class="ric" src="{{ s.st.table_icon.url }}" alt="">{% else %}<span class="ric" aria-hidden="true">💜</span>{% endif %}<span class="rt">{{ r.text }}</span></li>{% endfor %}</ul>
+    {% if s.st.sale_main or s.st.sale_tag %}<div class="sale">{% if s.st.sale_main %}<strong>{{ s.st.sale_main }}</strong>{% endif %}{% if s.st.sale_tag %}<em>{{ s.st.sale_tag }}</em>{% endif %}</div>{% endif %}
   </div>
 </section>

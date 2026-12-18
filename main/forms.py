@@ -1,8 +1,10 @@
 from django import forms
+from django.db import models
 from django.contrib.auth.forms import PasswordChangeForm
 from django.forms import modelformset_factory
 
-from .models import Contact, PCRate, PilotPlan, Section, SiteSettings, Song, Step, WhyPoint
+from .models import HEX, Contact, PCRate, PilotPlan, Section, SiteSettings, Song, Step, WhyPoint
+from .tables import KIND_MODEL, STYLE_KEYS
 
 MAX_UPLOAD = 4 * 1024 * 1024  # Vercel rejects request bodies over ~4.5 MB
 
@@ -82,6 +84,50 @@ class CornerForm(StyledMixin, forms.ModelForm):
                   "edge_t", "edge_b", "edge_l", "edge_r", "edge_size"]
 
 
+class CustomTableForm(StyledMixin, forms.ModelForm):
+    """Name, titles and colors of an extra table. Colors are stored in Section.style."""
+
+    class Meta:
+        model = Section
+        fields = ["label", "title", "subtitle", "sale_main", "sale_tag", "style_icon"]
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        kind = self.instance.ukind
+        keep = {"label", "title"}
+        if kind == "pilot":
+            keep |= {"subtitle"}
+        if kind == "rent":
+            keep |= {"sale_main", "sale_tag"}
+        if kind in STYLE_KEYS:
+            keep |= {"style_icon"}
+        for name in list(self.fields):
+            if name not in keep:
+                del self.fields[name]
+        self.fields["label"].label = "Menu name"
+        self.fields["title"].label = "Title shown on the table"
+        self.style_names = []
+        for name in STYLE_KEYS.get(kind, []):
+            model_field = SiteSettings._meta.get_field(name)
+            if model_field.choices:
+                f = forms.ChoiceField(choices=model_field.choices)
+            elif isinstance(model_field, models.PositiveIntegerField):
+                f = forms.IntegerField(min_value=16, max_value=96)
+            else:
+                f = forms.CharField(max_length=7, validators=[HEX], widget=ColorInput())
+            f.label = model_field.verbose_name
+            f.initial = self.instance.style.get(name, model_field.default)
+            self.fields[name] = f
+            self.style_names.append(name)
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        obj.style = {**obj.style, **{n: self.cleaned_data[n] for n in self.style_names}}
+        if commit:
+            obj.save()
+        return obj
+
+
 class HeroLayoutForm(StyledMixin, forms.ModelForm):
     class Meta:
         model = SiteSettings
@@ -124,14 +170,21 @@ SECTIONS = {
 }
 
 
+TABLE_TAB_KINDS = {"rates", "pilots", "steps", "why", "contacts"}  # tabs whose rows belong to a table
+
 # dashboard tab -> page section that gets corner pictures
 CORNER_SECTIONS = {"rates": "rent", "pilots": "pilot", "steps": "inquire", "why": "why", "contacts": "contact"}
 
 
-def formset_for(key, data=None, files=None):
+def formset_for(key, data=None, files=None, table=None):
+    """Rows of a built-in tab (table=None) or of one extra table."""
     _, _, model, fields = SECTIONS[key]
     FS = modelformset_factory(model, form=_form(model, fields), extra=1, can_delete=True)
-    return FS(data, files, queryset=model.objects.all(), prefix=key)
+    if key in TABLE_TAB_KINDS:
+        qs = model.objects.filter(section=table)
+    else:
+        qs = model.objects.all()
+    return FS(data, files, queryset=qs, prefix=key)
 
 
 class PasswordForm(PasswordChangeForm):

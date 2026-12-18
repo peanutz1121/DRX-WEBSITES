@@ -116,8 +116,21 @@ SECTION_DEFAULTS = [  # key, menu name
 
 class Section(models.Model):
     """One block of the page below the first screen: its order, menu name and visibility."""
-    key = models.CharField(max_length=20, unique=True, choices=SECTION_DEFAULTS)
+    key = models.CharField(max_length=20, unique=True)
     label = models.CharField("Menu name", max_length=30)
+    # extra tables added from the dashboard (the five built-in blocks have custom=False)
+    custom = models.BooleanField(default=False)
+    kind = models.CharField(max_length=10, blank=True, choices=SECTION_DEFAULTS,
+                            help_text="Which design a custom table uses. Built-in blocks use their key.")
+    title = models.CharField("Table title", max_length=60, blank=True)
+    subtitle = models.CharField("Subtitle", max_length=80, blank=True)
+    sale_main = models.CharField("Sale line (leave empty to hide)", max_length=80, blank=True)
+    sale_tag = models.CharField("Sale banner (leave empty to hide)", max_length=80, blank=True)
+    style = models.JSONField(default=dict, blank=True)
+    style_icon = models.FileField(
+        "Side icon for all rows (small picture)", upload_to="site/", blank=True,
+        validators=[FileExtensionValidator(["png", "jpg", "jpeg", "webp", "gif", "svg"])],
+        help_text="Optional. A row can have its own picture instead (in its card below).")
     order = models.PositiveIntegerField(default=0)
     active = models.BooleanField("Show on website", default=True)
     # size of the block on the page
@@ -154,11 +167,20 @@ class Section(models.Model):
         return self.label
 
     @property
+    def tab(self):
+        return f"table-{self.pk}"
+
+    @property
+    def ukind(self):
+        return self.kind or self.key
+
+    @property
     def template(self):
-        return f"main/sections/{self.key}.html"
+        return f"main/sections/{self.ukind}.html"
 
 
 class PCRate(models.Model):
+    section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.CASCADE, related_name="+", editable=False)
     text = models.CharField("Rate", max_length=60, help_text="e.g. 10 php / hour")
     icon = models.FileField(
         "Side icon (small picture)", upload_to="rates/", blank=True,
@@ -176,6 +198,7 @@ class PCRate(models.Model):
 
 
 class PilotPlan(models.Model):
+    section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.CASCADE, related_name="+", editable=False)
     title = models.CharField(max_length=60)
     icon = models.FileField(
         "Side icon (small picture)", upload_to="pilots/", blank=True,
@@ -204,6 +227,7 @@ class PilotPlan(models.Model):
 
 
 class Step(models.Model):
+    section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.CASCADE, related_name="+", editable=False)
     emoji = models.CharField(max_length=8, default="💬")
     text = models.CharField(max_length=60)
     order = models.PositiveIntegerField(default=0)
@@ -217,6 +241,7 @@ class Step(models.Model):
 
 
 class WhyPoint(models.Model):
+    section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.CASCADE, related_name="+", editable=False)
     text = models.CharField(max_length=120)
     order = models.PositiveIntegerField(default=0)
     active = models.BooleanField(default=True)
@@ -256,6 +281,7 @@ class Song(models.Model):
 
 
 class Contact(models.Model):
+    section = models.ForeignKey(Section, null=True, blank=True, on_delete=models.CASCADE, related_name="+", editable=False)
     platform = models.CharField(max_length=10, choices=[("facebook", "Facebook"), ("discord", "Discord")])
     name = models.CharField(max_length=100)
     username = models.CharField(max_length=60, blank=True)
