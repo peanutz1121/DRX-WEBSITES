@@ -132,8 +132,19 @@ def dashboard(request, section="site"):
     if section not in ("site", "layout", "account", *SECTIONS) and pk not in {x.pk for x in extra}:
         raise Http404
     tabs = ([("site", "Site & Icon"), ("layout", "Layout")] + [(k, v[0]) for k, v in SECTIONS.items()]
-            + [(f"table-{x.pk}", f"★ {x.label}") for x in extra] + [("account", "Password")])
-    ctx = {"tabs": tabs, "section": section, "title": dict(tabs)[section], "site": get_site()}
+            + [(f"table-{x.pk}", x.label) for x in extra] + [("account", "Password")])
+    label = dict(tabs)
+    icons = {"site": "🎨", "layout": "🧩", "rates": "💻", "pilots": "🎮", "steps": "📝", "why": "⭐", "contacts": "💬",
+             "songs": "🎵", "account": "🔒"}
+    nav = [("Website", [(k, label[k], icons[k]) for k in ("site", "layout")]),
+           ("Tables", [(k, label[k], icons[k]) for k in ("rates", "pilots", "steps", "why", "contacts")]
+            + [(f"table-{x.pk}", x.label, "★") for x in extra]),
+           ("More", [("songs", label["songs"], icons["songs"]), ("account", label["account"], icons["account"])])]
+    # where the live preview scrolls to for each tab
+    anchors = {"rates": "rent", "pilots": "pilot", "steps": "inquire", "why": "why", "contacts": "contact"}
+    anchors.update({f"table-{x.pk}": x.key for x in extra})
+    ctx = {"tabs": tabs, "nav": nav, "section": section, "title": label[section], "site": get_site(),
+           "preview_anchor": anchors.get(section, "home")}
     post = request.method == "POST"
     if pk:
         return _custom_table(request, ctx, next(x for x in extra if x.pk == pk), post)

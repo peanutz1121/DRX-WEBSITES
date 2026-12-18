@@ -3,61 +3,104 @@
 <meta name="robots" content="noindex"><title>Dashboard – {{ title }}</title>
 <link rel="icon" href="{% if site.icon %}{{ site.icon.url }}{% else %}{% static 'icons/favicon.svg' %}{% endif %}">
 <link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
-<body>
-<header class="top"><strong>♛ {{ site.display_name }} Dashboard</strong>
-  <span class="grow"></span><a class="btn" href="{% url 'home' %}" target="_blank" rel="noopener">View site ↗</a>
-  <form method="post" action="{% url 'admin-logout' %}">{% csrf_token %}<button class="btn">Log out</button></form></header>
-<nav class="tabs">{% for key, label in tabs %}<a href="{% url 'dashboard' key %}"{% if key == section %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
-<main>
-<h1>{{ title }}</h1>
-{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
-{% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
-<form method="post" enctype="multipart/form-data">{% csrf_token %}
-{% if section == "layout" %}
-  <fieldset class="card"><legend>First screen</legend>{% include "dashboard/fields.html" %}</fieldset>
-  <fieldset class="card"><legend>Sections (top to bottom)</legend>
-    <p class="hint">Use the arrows to move a section. Untick <b>Show on website</b> to hide it (its menu link and the hero button that points to it disappear too).</p>
+<body class="app-body" data-preview="{% url 'home' %}#{{ preview_anchor }}">
+<div class="app">
+
+<aside class="side" id="side">
+  <a class="brand" href="{% url 'dashboard' 'site' %}"><span class="crown">♛</span><span><b>{{ site.display_name|default:"DRX" }}</b><small>Dashboard</small></span></a>
+  <nav aria-label="Dashboard sections">
+  {% for group, items in nav %}
+    <p class="grp">{{ group }}</p>
+    {% for key, label, icon in items %}<a href="{% url 'dashboard' key %}"{% if key == section %} class="on" aria-current="page"{% endif %}><i aria-hidden="true">{{ icon }}</i><span>{{ label }}</span></a>{% endfor %}
+    {% if group == "Tables" %}<a class="add" href="{% url 'dashboard' 'layout' %}#add-table"><i aria-hidden="true">＋</i><span>Add / duplicate table</span></a>{% endif %}
+  {% endfor %}
+  </nav>
+  <div class="side-foot">
+    <a class="btn ghost" href="{% url 'home' %}" target="_blank" rel="noopener">View site ↗</a>
+    <form method="post" action="{% url 'admin-logout' %}">{% csrf_token %}<button class="btn ghost">Log out</button></form>
+  </div>
+</aside>
+
+<section class="editor" id="editor">
+  <header class="ed-top">
+    <button type="button" class="btn ghost menu-btn" id="menu-btn" aria-controls="side" aria-expanded="false">☰</button>
+    <div class="ed-title"><h1>{{ title }}</h1>{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}</div>
+    <button type="button" class="btn ghost prev-btn" id="prev-open">👁 Preview</button>
+  </header>
+
+  <div id="ed-body">
+  {% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+  <form method="post" enctype="multipart/form-data" id="main-form">{% csrf_token %}
+  {% if section == "layout" %}
+    <details class="card" open><summary>First screen</summary>{% include "dashboard/fields.html" %}</details>
+    <details class="card" open><summary>Sections (top to bottom)</summary>
+      <p class="hint">Use the arrows to move a section. Untick <b>Show on website</b> to hide it (its menu link and the hero button that points to it disappear too).</p>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}<p class="msg error">{{ formset.non_form_errors }}</p>{% endif %}
+      <ol class="order" id="order-list">
+      {% for f in formset %}<li class="row">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <span class="mv"><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="down" aria-label="Move down">▼</button></span>
+        <span class="nm">{{ f.label }}</span>
+        <label class="chk">{{ f.active }} Show</label>
+        <span class="acts">{% if f.instance.custom %}<a class="btn small" href="{% url 'dashboard' f.instance.tab %}">Edit</a>{% endif %}<button class="btn small" formaction="{% url 'copy-table' f.instance.pk %}" formnovalidate>Duplicate</button>{% if f.instance.custom %}<button class="btn small danger" formaction="{% url 'delete-table' f.instance.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete</button>{% endif %}</span>
+      </li>{% endfor %}
+      </ol>
+    </details>
+    <details class="card" id="add-table" open><summary>Add a new table</summary>
+      <p class="hint">Pick a design and a name. The new table appears at the bottom of the page; move it with the arrows above. To start from an existing table instead, press <b>Duplicate</b> on it.</p>
+      <div class="grid"><div class="f"><label for="new-kind">Design</label><select id="new-kind" name="kind">{% for k, n in kinds %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></div>
+      <div class="f"><label for="new-name">Table name</label><input id="new-name" name="name" maxlength="60" placeholder="e.g. Weekend Promo"></div></div>
+      <button class="btn" formaction="{% url 'add-table' %}" formnovalidate>＋ Add table</button>
+    </details>
+  {% elif formset %}
+    {% if info_form %}<details class="card" open><summary>Name &amp; look</summary>
+      {% include "dashboard/fields.html" with form=info_form %}</details>{% endif %}
+    {% if style_form %}<details class="card" open><summary>Table style</summary>
+      <p class="hint">Pick the colors and choose a small picture to show beside each {% if section == "pilots" %}plan{% else %}row{% endif %}.</p>
+      {% include "dashboard/fields.html" with form=style_form %}</details>{% endif %}
+    {% if corner_form %}<details class="card"><summary>Shape, size, corner &amp; edge pictures</summary>
+      <p class="hint">Choose the table shape, set how wide and tall it is, then add small pictures like stickers on the 4 corners and on the middle of each side. Use PNG pictures with a see-through background. Every picture is optional.</p>
+      {% include "dashboard/fields.html" with form=corner_form %}</details>{% endif %}
     {{ formset.management_form }}
     {% if formset.non_form_errors %}<p class="msg error">{{ formset.non_form_errors }}</p>{% endif %}
-    <ol class="order" id="order-list">
-    {% for f in formset %}<li class="row">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
-      <span class="mv"><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="down" aria-label="Move down">▼</button></span>
-      <span class="nm">{{ f.label }}</span>
-      <label class="chk">{{ f.active }} Show on website</label>
-      <span class="acts">{% if f.instance.custom %}<a class="btn small" href="{% url 'dashboard' f.instance.tab %}">Edit</a>{% endif %}<button class="btn small" formaction="{% url 'copy-table' f.instance.pk %}" formnovalidate>Duplicate</button>{% if f.instance.custom %}<button class="btn small danger" formaction="{% url 'delete-table' f.instance.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete</button>{% endif %}</span>
-    </li>{% endfor %}
-    </ol>
-  </fieldset>
-  <fieldset class="card"><legend>Add a new table</legend>
-    <p class="hint">Pick a design and a name. The new table appears at the bottom of the page; move it with the arrows above. To start from an existing table instead, press <b>Duplicate</b> on it.</p>
-    <div class="grid"><div class="f"><label for="new-kind">Design</label><select id="new-kind" name="kind">{% for k, n in kinds %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select></div>
-    <div class="f"><label for="new-name">Table name</label><input id="new-name" name="name" maxlength="60" placeholder="e.g. Weekend Promo"></div></div>
-    <button class="btn" formaction="{% url 'add-table' %}" formnovalidate>+ Add table</button>
-  </fieldset>
-{% elif formset %}
-  {% if info_form %}<fieldset class="card"><legend>Name &amp; look</legend>
-    {% include "dashboard/fields.html" with form=info_form %}</fieldset>{% endif %}
-  {% if style_form %}<fieldset class="card"><legend>Table style</legend>
-    <div class="swatch-note hint">Pick the colors and choose a small picture to show beside each {% if section == "pilots" %}plan{% else %}row{% endif %}.</div>
-    {% include "dashboard/fields.html" with form=style_form %}</fieldset>{% endif %}
-  {% if corner_form %}<fieldset class="card"><legend>Table size, corner &amp; edge pictures</legend>
-    <div class="swatch-note hint">Set how wide and how tall this table is, then add small pictures like stickers on the 4 corners and on the middle of each side (top, bottom, left, right) of this block. Use PNG pictures with a see-through background. Every picture is optional: leave one empty to show nothing there.</div>
-    {% include "dashboard/fields.html" with form=corner_form %}</fieldset>{% endif %}
-  {{ formset.management_form }}
-  {% if formset.non_form_errors %}<p class="msg error">{{ formset.non_form_errors }}</p>{% endif %}
-  {% for form in formset %}
-  <fieldset class="card{% if not form.instance.pk %} new{% endif %}">
-    <legend>{% if form.instance.pk %}{{ form.instance }}{% else %}+ Add new{% endif %}</legend>
-    {% for h in form.hidden_fields %}{{ h }}{% endfor %}
-    {% include "dashboard/fields.html" with form=form skip="DELETE" %}
-    {% if form.instance.pk %}<label class="del"><input type="checkbox" name="{{ form.DELETE.html_name }}" id="{{ form.DELETE.id_for_label }}"> Delete this item</label>{% endif %}
-  </fieldset>
-  {% endfor %}
-{% else %}
-  <div class="card">{% include "dashboard/fields.html" %}</div>
-{% endif %}
-<div class="bar">{% if table %}<span class="side"><button class="btn" formaction="{% url 'copy-table' table.pk %}" formnovalidate>Duplicate this table</button>{% if custom %}<button class="btn danger" formaction="{% url 'delete-table' table.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete table</button>{% endif %}</span>{% endif %}<button class="btn primary">Save changes</button></div>
-</form>
-</main>
-{% if section == "layout" %}<script src="{% static 'js/dashboard.js' %}"></script>{% endif %}
+    <h2 class="sub-h">Rows</h2>
+    {% for form in formset %}
+    <details class="card item{% if not form.instance.pk %} new{% endif %}"{% if not form.instance.pk or forloop.first or form.errors %} open{% endif %}>
+      <summary>{% if form.instance.pk %}{{ form.instance }}{% else %}＋ Add new{% endif %}</summary>
+      {% for h in form.hidden_fields %}{{ h }}{% endfor %}
+      {% include "dashboard/fields.html" with form=form skip="DELETE" %}
+      {% if form.instance.pk %}<label class="del"><input type="checkbox" name="{{ form.DELETE.html_name }}" id="{{ form.DELETE.id_for_label }}"> Delete this item</label>{% endif %}
+    </details>
+    {% endfor %}
+  {% else %}
+    <div class="card">{% include "dashboard/fields.html" %}</div>
+  {% endif %}
+  <div class="bar">
+    {% if table %}<span class="side-acts"><button class="btn ghost" formaction="{% url 'copy-table' table.pk %}" formnovalidate>Duplicate this table</button>{% if custom %}<button class="btn ghost danger" formaction="{% url 'delete-table' table.pk %}" formnovalidate onclick="return confirm('Delete this table and all its rows?')">Delete table</button>{% endif %}</span>{% endif %}
+    <span class="dirty" id="dirty" hidden>● Unsaved changes</span>
+    <button class="btn primary" id="save-btn">Save changes <kbd>Ctrl+S</kbd></button>
+  </div>
+  </form>
+  </div>
+</section>
+
+<section class="preview" id="preview" aria-label="Website preview">
+  <div class="pv-bar">
+    <strong>Live preview</strong>
+    <span class="seg" role="group" aria-label="Preview size">
+      <button type="button" data-w="1280" class="on" title="Desktop">🖥</button>
+      <button type="button" data-w="820" title="Tablet">▭</button>
+      <button type="button" data-w="390" title="Phone">📱</button>
+    </span>
+    <span class="grow"></span>
+    <button type="button" class="btn small ghost" id="pv-refresh" title="Reload preview">⟳ Refresh</button>
+    <a class="btn small ghost" id="pv-open" href="{% url 'home' %}#{{ preview_anchor }}" target="_blank" rel="noopener">Open ↗</a>
+    <button type="button" class="btn small ghost" id="prev-close">✕ Close</button>
+  </div>
+  <div class="pv-stage" id="pv-stage"><iframe id="pv-frame" title="Website preview" src="{% url 'home' %}#{{ preview_anchor }}"></iframe></div>
+  <p class="pv-note">The preview updates when you press <b>Save changes</b>.</p>
+</section>
+
+</div>
+<script src="{% static 'js/dashboard.js' %}"></script>
 </body></html>
