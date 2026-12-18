@@ -114,6 +114,10 @@ SECTION_DEFAULTS = [  # key, menu name
 ]
 
 
+SHAPES = [("normal", "Normal (rectangle)"), ("rounded", "Rounded"), ("circle", "Circle / oval"),
+          ("heart", "Heart"), ("hexagon", "Hexagon"), ("diamond", "Diamond")]
+
+
 class Section(models.Model):
     """One block of the page below the first screen: its order, menu name and visibility."""
     key = models.CharField(max_length=20, unique=True)
@@ -133,6 +137,8 @@ class Section(models.Model):
         help_text="Optional. A row can have its own picture instead (in its card below).")
     order = models.PositiveIntegerField(default=0)
     active = models.BooleanField("Show on website", default=True)
+    shape = models.CharField("Table shape", max_length=10, default="normal", choices=SHAPES,
+                             help_text="Heart, hexagon and diamond cut the corners, so keep the text short or make the table wider. Circle and Heart become taller to keep their shape.")
     # size of the block on the page
     box_width = models.PositiveIntegerField(
         "Table width (px)", default=0, validators=[MaxValueValidator(1400)],

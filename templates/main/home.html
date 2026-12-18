@@ -5,6 +5,11 @@
   <button class="menu" aria-expanded="false" aria-controls="links">Menu</button>
   <nav id="links"><a href="#home">Home</a>{% for s in sections %}<a href="#{{ s.key }}">{{ s.label }}</a>{% endfor %}</nav>
 </header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <clipPath id="clip-heart" clipPathUnits="objectBoundingBox"><path d="M0.5,0.96 C0.12,0.64 0,0.46 0,0.28 C0,0.11 0.12,0 0.26,0 C0.37,0 0.46,0.06 0.5,0.16 C0.54,0.06 0.63,0 0.74,0 C0.88,0 1,0.11 1,0.28 C1,0.46 0.88,0.64 0.5,0.96 Z"/></clipPath>
+  <clipPath id="clip-hexagon" clipPathUnits="objectBoundingBox"><polygon points="0.14,0 0.86,0 1,0.5 0.86,1 0.14,1 0,0.5"/></clipPath>
+  <clipPath id="clip-diamond" clipPathUnits="objectBoundingBox"><polygon points="0.5,0 1,0.5 0.5,1 0,0.5"/></clipPath>
+</defs></svg>
 <main>
 <section class="hero pos-{{ site.hero_position }} h-{{ site.hero_height }}{% if not site.show_crown %} no-crown{% endif %}{% if not site.show_mascot %} no-mascot{% endif %}{% if not site.show_gadgets %} no-gadgets{% endif %}{% if not site.show_hearts %} no-hearts{% endif %}" id="home">
   <video class="bg" autoplay muted loop playsinline preload="metadata" poster="{% static 'images/fallback.jpg' %}" aria-hidden="true">

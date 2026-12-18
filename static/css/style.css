@@ -255,3 +255,27 @@ footer .logo-pic{height:52px;max-width:220px}
 .candy{padding-top:calc(18px + var(--bp,0px));padding-bottom:calc(18px + var(--bp,0px))}
 .panel{padding-top:calc(22px + var(--bp,0px));padding-bottom:calc(22px + var(--bp,0px))}
 @media (max-width:600px){.candy{padding-top:calc(14px + var(--bp,0px));padding-bottom:calc(14px + var(--bp,0px))}.panel{padding-top:calc(18px + var(--bp,0px));padding-bottom:calc(18px + var(--bp,0px))}}
+
+/* ---- table shapes (chosen per table in the dashboard) ---- */
+.panel{--box-bg:linear-gradient(#fff,#f1e2ff)}
+.sec.t-pilot{--box-bg:linear-gradient(var(--p-bg1,#fff),var(--p-bg2,#f1e2ff))}
+.sec.shape-circle{max-width:min(560px,100%)}.sec.shape-heart{max-width:min(680px,100%)}
+.sec.shape-rounded.panel,.sec.shape-rounded .candy{border-radius:60px}
+.sec.shape-circle.panel,.sec.shape-circle .candy{border-radius:50%;aspect-ratio:1;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(6% + var(--bp,0px)) max(18px,13%) calc(9% + var(--bp,0px))}
+.sec[class*="shape-"]:not(.shape-normal) .candy::before,.sec[class*="shape-"]:not(.shape-normal) .candy::after{display:none}
+.sec.shape-rounded .candy,.sec.shape-circle .candy{border:12px solid var(--t-a,#d91535);border-image:none}
+/* cut-out shapes: the box background is clipped, the content and stickers are not */
+.sec.shape-heart.panel,.sec.shape-hexagon.panel,.sec.shape-diamond.panel{background:none;border:0;box-shadow:none;isolation:isolate}
+.sec.shape-heart.panel::before,.sec.shape-hexagon.panel::before,.sec.shape-diamond.panel::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--box-bg)}
+.sec.shape-heart.panel::before,.sec.shape-heart .candy{clip-path:url(#clip-heart)}
+.sec.shape-hexagon.panel::before,.sec.shape-hexagon .candy{clip-path:url(#clip-hexagon)}
+.sec.shape-diamond.panel::before,.sec.shape-diamond .candy{clip-path:url(#clip-diamond)}
+.sec.shape-heart .candy,.sec.shape-hexagon .candy,.sec.shape-diamond .candy{border:0;border-image:none;box-shadow:none}
+.sec.shape-heart.panel,.sec.shape-heart .candy{aspect-ratio:1.08;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(11% + var(--bp,0px)) 12% calc(27% + var(--bp,0px))}
+.sec.shape-hexagon.panel,.sec.shape-hexagon .candy{padding-left:max(24px,15%);padding-right:max(24px,15%)}
+.sec.shape-diamond.panel,.sec.shape-diamond .candy{display:flex;flex-direction:column;justify-content:center;aspect-ratio:1.4;
+  padding:calc(12% + var(--bp,0px)) 24%}
+@media (max-width:600px){.sec.shape-heart.panel,.sec.shape-heart .candy{padding-left:12%;padding-right:12%}.sec[class*="shape-"]:not(.shape-normal) .sale{font-size:.8em}
+  .sec.shape-diamond.panel,.sec.shape-diamond .candy{padding-left:18%;padding-right:18%}}

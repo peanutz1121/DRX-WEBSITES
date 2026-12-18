@@ -72,6 +72,11 @@ class PilotStyleForm(StyledMixin, forms.ModelForm):
 
 
 class CornerForm(StyledMixin, forms.ModelForm):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        if self.instance.ukind == "contact":  # the contact block has no box to reshape
+            del self.fields["shape"]
+
     def clean_box_width(self):
         w = self.cleaned_data["box_width"]
         if w and w < 300:
@@ -80,7 +85,7 @@ class CornerForm(StyledMixin, forms.ModelForm):
 
     class Meta:
         model = Section
-        fields = ["box_width", "box_pad", "corner_tl", "corner_tr", "corner_bl", "corner_br", "corner_size", "corner_offset",
+        fields = ["shape", "box_width", "box_pad", "corner_tl", "corner_tr", "corner_bl", "corner_br", "corner_size", "corner_offset",
                   "edge_t", "edge_b", "edge_l", "edge_r", "edge_size"]
 
 
