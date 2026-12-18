@@ -1,0 +1,54 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>Dashboard – {{ title }}</title>
+<link rel="icon" href="{% if site.icon %}{{ site.icon.url }}{% else %}{% static 'icons/favicon.svg' %}{% endif %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}"></head>
+<body>
+<header class="top"><strong>♛ {{ site.display_name }} Dashboard</strong>
+  <span class="grow"></span><a class="btn" href="{% url 'home' %}" target="_blank" rel="noopener">View site ↗</a>
+  <form method="post" action="{% url 'admin-logout' %}">{% csrf_token %}<button class="btn">Log out</button></form></header>
+<nav class="tabs">{% for key, label in tabs %}<a href="{% url 'dashboard' key %}"{% if key == section %} class="on" aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
+<main>
+<h1>{{ title }}</h1>
+{% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+{% for m in messages %}<p class="msg {{ m.tags }}" role="status">{{ m }}</p>{% endfor %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% if section == "layout" %}
+  <fieldset class="card"><legend>First screen</legend>{% include "dashboard/fields.html" %}</fieldset>
+  <fieldset class="card"><legend>Sections (top to bottom)</legend>
+    <p class="hint">Use the arrows to move a section. Untick <b>Show on website</b> to hide it (its menu link and the hero button that points to it disappear too).</p>
+    {{ formset.management_form }}
+    {% if formset.non_form_errors %}<p class="msg error">{{ formset.non_form_errors }}</p>{% endif %}
+    <ol class="order" id="order-list">
+    {% for f in formset %}<li class="row">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+      <span class="mv"><button type="button" class="up" aria-label="Move up">▲</button><button type="button" class="down" aria-label="Move down">▼</button></span>
+      <span class="nm">{{ f.label }}</span>
+      <label class="chk">{{ f.active }} Show on website</label>
+    </li>{% endfor %}
+    </ol>
+  </fieldset>
+{% elif formset %}
+  {% if style_form %}<fieldset class="card"><legend>Table style</legend>
+    <div class="swatch-note hint">Pick the colors and choose a small picture to show beside each {% if section == "pilots" %}plan{% else %}row{% endif %}.</div>
+    {% include "dashboard/fields.html" with form=style_form %}</fieldset>{% endif %}
+  {% if corner_form %}<fieldset class="card"><legend>Table size, corner &amp; edge pictures</legend>
+    <div class="swatch-note hint">Set how wide and how tall this table is, then add small pictures like stickers on the 4 corners and on the middle of each side (top, bottom, left, right) of this block. Use PNG pictures with a see-through background. Every picture is optional: leave one empty to show nothing there.</div>
+    {% include "dashboard/fields.html" with form=corner_form %}</fieldset>{% endif %}
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<p class="msg error">{{ formset.non_form_errors }}</p>{% endif %}
+  {% for form in formset %}
+  <fieldset class="card{% if not form.instance.pk %} new{% endif %}">
+    <legend>{% if form.instance.pk %}{{ form.instance }}{% else %}+ Add new{% endif %}</legend>
+    {% for h in form.hidden_fields %}{{ h }}{% endfor %}
+    {% include "dashboard/fields.html" with form=form skip="DELETE" %}
+    {% if form.instance.pk %}<label class="del"><input type="checkbox" name="{{ form.DELETE.html_name }}" id="{{ form.DELETE.id_for_label }}"> Delete this item</label>{% endif %}
+  </fieldset>
+  {% endfor %}
+{% else %}
+  <div class="card">{% include "dashboard/fields.html" %}</div>
+{% endif %}
+<div class="bar"><button class="btn primary">Save changes</button></div>
+</form>
+</main>
+{% if section == "layout" %}<script src="{% static 'js/dashboard.js' %}"></script>{% endif %}
+</body></html>
