@@ -85,7 +85,7 @@ class CornerForm(StyledMixin, forms.ModelForm):
 
     class Meta:
         model = Section
-        fields = ["shape", "box_width", "box_pad", "corner_tl", "corner_tr", "corner_bl", "corner_br", "corner_size", "corner_offset",
+        fields = ["shape", "text_scale", "box_width", "box_pad", "corner_tl", "corner_tr", "corner_bl", "corner_br", "corner_size", "corner_offset",
                   "edge_t", "edge_b", "edge_l", "edge_r", "edge_size"]
 
 

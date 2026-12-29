@@ -287,3 +287,24 @@ footer .logo-pic{height:52px;max-width:220px}
   padding:calc(14% + var(--bp,0px)) 20%}
 @media (max-width:600px){.sec.shape-heart.panel,.sec.shape-heart .candy{padding-left:12%;padding-right:12%}.sec:not(.shape-normal) .sale{font-size:.8em}
   .sec.shape-diamond.panel,.sec.shape-diamond .candy{padding-left:18%;padding-right:18%}}
+
+/* per-table text size: --ts is set on each section (1 = normal) */
+.sec .candy h2{font-size:calc(clamp(2.6rem,11.5vw,5.2rem) * var(--ts,1))}
+.sec .board li{font-size:calc(clamp(1.3rem,5.5vw,2rem) * var(--ts,1))}
+.sec .sale strong,.sec .sale em{font-size:calc(clamp(1.7rem,7.5vw,3.2rem) * var(--ts,1))}
+.sec .pill{font-size:calc(clamp(1.5rem,6vw,2.3rem) * var(--ts,1))}
+.sec .sub,.sec dd{font-size:calc(1rem * var(--ts,1))}
+.sec dt{font-size:calc(1.15rem * var(--ts,1))}
+.sec .price{font-size:calc(1.1rem * var(--ts,1))}
+.sec .script{font-size:calc(clamp(2rem,8vw,3.3rem) * var(--ts,1))}
+.sec .steps{font-size:calc(clamp(.75rem,2.8vw,1rem) * var(--ts,1))}
+.sec .why ul{font-size:calc(1rem * var(--ts,1))}
+.sec .person h3{font-size:calc(.9rem * var(--ts,1))}
+.sec .person p{font-size:calc(.8rem * var(--ts,1))}
+.sec .person .btn{font-size:calc(.85rem * var(--ts,1))}
+@media (max-width:600px){
+ .sec dt{font-size:calc(1.05rem * var(--ts,1))}
+ .sec dd{font-size:calc(.95rem * var(--ts,1))}
+ .sec .price{font-size:calc(1rem * var(--ts,1))}
+}
+@media (max-width:420px){.sec .person h3{font-size:calc(.82rem * var(--ts,1))}}

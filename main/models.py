@@ -146,6 +146,9 @@ class Section(models.Model):
     box_pad = models.PositiveIntegerField(
         "Extra space inside, top and bottom (px)", default=0, validators=[MaxValueValidator(120)],
         help_text="Makes the table taller by adding room above and below the content (0 to 120).")
+    text_scale = models.PositiveIntegerField(
+        "Text size (%)", default=100, validators=[MinValueValidator(50), MaxValueValidator(250)],
+        help_text="Makes all the writing in this table bigger or smaller. 100 = normal, 130 = bigger, 80 = smaller (50 to 250).")
     # small pictures in the corners of the block
     corner_tl = models.FileField("Top-left picture", upload_to="corners/", blank=True, validators=[FileExtensionValidator(["png", "jpg", "jpeg", "webp", "gif", "svg"])])
     corner_tr = models.FileField("Top-right picture", upload_to="corners/", blank=True, validators=[FileExtensionValidator(["png", "jpg", "jpeg", "webp", "gif", "svg"])])
@@ -171,6 +174,10 @@ class Section(models.Model):
 
     def __str__(self):
         return self.label
+
+    @property
+    def ts(self):
+        return "%g" % (round((self.text_scale or 100) / 100, 2))
 
     @property
     def tab(self):

@@ -17,7 +17,7 @@ ICON_FIELD = {"rent": "table_icon", "pilot": "pilot_icon"}
 TITLE_FIELD = {"rent": "rent_title", "pilot": "pilot_title", "inquire": "inquire_title", "why": "why_title",
                "contact": "contact_title"}
 FILE_FIELDS = ["corner_tl", "corner_tr", "corner_bl", "corner_br", "edge_t", "edge_b", "edge_l", "edge_r"]
-SIZE_FIELDS = ["box_width", "box_pad", "corner_size", "corner_offset", "edge_size"]
+SIZE_FIELDS = ["text_scale", "box_width", "box_pad", "corner_size", "corner_offset", "edge_size"]
 
 
 class StyleProxy:
